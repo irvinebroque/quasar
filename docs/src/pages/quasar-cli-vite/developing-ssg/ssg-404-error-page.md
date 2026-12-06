@@ -32,7 +32,7 @@ export default defineConfig(() => ({
 
 Set `error404HtmlFilename: false` if the host supplies its own error page or if you generate custom 404 files through `getSsgPages()`.
 
-The filename alone does not configure your host. Static providers such as Netlify, Cloudflare Pages, Vercel, and GitHub Pages automatically recognize a root `404.html`. Other servers may need an explicit rule. For nginx:
+The filename alone does not configure your host. Cloudflare Workers serves a root `404.html` when `assets.notFoundHandling` is set to `'404-page'` in [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/), while static providers such as Netlify, Cloudflare Pages, Vercel, and GitHub Pages automatically recognize a root `404.html`. Other servers may need an explicit rule. For nginx:
 
 ```nginx
 location / {

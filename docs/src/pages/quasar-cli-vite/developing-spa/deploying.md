@@ -93,6 +93,58 @@ As an example how this is done for Google Firebase, you would add the following 
 }
 ```
 
+## Deploying with Cloudflare Workers
+
+[Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) can serve your built SPA globally as static assets, using either the [`cf` CLI](https://developers.cloudflare.com/cf/) or Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+To deploy from the command line, install the `cf` CLI (requires Node.js; Bun is not supported), build the app, and deploy the `dist/spa` directory:
+
+```tabs
+<<| bash PNPM |>>
+pnpm add -D cf
+pnpm quasar build
+pnpm cf deploy ./dist/spa
+<<| bash Yarn |>>
+yarn add -D cf
+yarn quasar build
+yarn cf deploy ./dist/spa
+<<| bash NPM |>>
+npm install -D cf
+npx quasar build
+npx cf deploy ./dist/spa
+```
+
+You can also install `cf` globally (`npm install --global cf`) and sign in once with `cf auth login`. When no configuration file is present, `cf deploy ./dist/spa` deploys the built files as an assets-only Worker named after `package.json`.
+
+For Vue Router `history` mode, unknown paths need to fall back to `index.html`. Add a [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) file at the project root (requires `"type": "module"` in `package.json`, which is the default in `@quasar/app-vite` v3, and `cf` installed as a dev dependency):
+
+```ts cloudflare.config.ts
+import { defineConfig } from 'cf/config'
+
+export default defineConfig({
+  worker: {
+    name: 'my-quasar-app',
+    compatibilityDate: '2026-04-01',
+    assets: {
+      notFoundHandling: 'single-page-application'
+    }
+  }
+})
+```
+
+Add `.cloudflare/` to `.gitignore` so local build output and generated types are not committed. With `cloudflare.config.ts` in place, `cf deploy ./dist/spa` applies your Worker name and `single-page-application` fallback automatically.
+
+> [!NOTE]
+> Running `cf init .` in a Quasar project detects the root `index.html` template and sets the output directory to `.` instead of `dist/spa`. Build with `quasar build` and pass `./dist/spa` to `cf deploy ./dist/spa` (or update the generated `wrangler.config.ts` `assetsDirectory` to `./dist/spa`) so the compiled bundle is deployed.
+
+To deploy automatically from a Git repository with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connect the repository in the Cloudflare dashboard and configure:
+
+- Build command: `quasar build`
+- Deploy command: `npx cf deploy ./dist/spa` (or `pnpm cf deploy ./dist/spa` / `yarn cf deploy ./dist/spa`)
+- Preview command (optional): `npx cf previews deploy ./dist/spa`
+
+If you change `build.distDir`, pass the configured output directory instead. See the [Cloudflare Workers Static Assets documentation](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/) for SPA routing, custom domains, `_headers`, and `_redirects`.
+
 ## Deploying with Cloudflare Pages
 
 Cloudflare Pages can deploy the SPA directly from a Git repository. Configure the Pages project with:

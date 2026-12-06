@@ -165,6 +165,56 @@ Netlify serves existing static files before applying these unforced rewrites. Yo
 
 Adjust the route patterns to match your `ssg.clientSideRenderingRoutes` configuration. See the [Netlify redirects documentation](https://docs.netlify.com/manage/routing/redirects/overview/) for more options.
 
+### Example: Cloudflare Workers
+
+Build the SSG output (`dist/ssg`) and deploy it as static assets with the [`cf` CLI](https://developers.cloudflare.com/cf/) (requires Node.js; Bun is not supported):
+
+```tabs
+<<| bash PNPM |>>
+pnpm add -D cf
+pnpm quasar build -m ssg
+pnpm cf deploy ./dist/ssg
+<<| bash Yarn |>>
+yarn add -D cf
+yarn quasar build -m ssg
+yarn cf deploy ./dist/ssg
+<<| bash NPM |>>
+npm install -D cf
+npx quasar build -m ssg
+npx cf deploy ./dist/ssg
+```
+
+For Git-connected deployments with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set the build command to `quasar build -m ssg` and the deploy command to `npx cf deploy ./dist/ssg` (and optionally `npx cf previews deploy ./dist/ssg` for previews).
+
+To serve the generated `dist/ssg/404.html` page with a `404` status for unmatched routes, add [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) at the project root (requires `"type": "module"` in `package.json` and `cf` installed as a dev dependency) and add `.cloudflare/` to `.gitignore`:
+
+```ts cloudflare.config.ts
+import { defineConfig } from 'cf/config'
+
+export default defineConfig({
+  worker: {
+    name: 'my-quasar-ssg',
+    compatibilityDate: '2026-04-01',
+    assets: {
+      notFoundHandling: '404-page'
+    }
+  }
+})
+```
+
+For hybrid CSR routes, add route-specific `200` proxy rules to `/public/_redirects`:
+
+```text public/_redirects
+/dashboard    /csr.html  200
+/dashboard/*  /csr.html  200
+/admin        /csr.html  200
+/admin/*      /csr.html  200
+```
+
+Cloudflare Workers applies `_redirects` rules before matching static files. Make sure these patterns match only routes that you intentionally excluded from SSG rendering, and do not add a catch-all proxy to `csr.html`.
+
+See the Cloudflare Workers documentation for [SSG routing and custom 404 pages](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/) and [redirects](https://developers.cloudflare.com/workers/static-assets/redirects/).
+
 ### Example: Cloudflare Pages
 
 Set the build output directory to:
@@ -217,7 +267,7 @@ GitHub Pages works best for fully pre-rendered SSG sites:
 2. Publish the contents of `dist/ssg`.
 3. Keep the generated `404.html` at the root of the published output.
 
-GitHub Pages does not provide path-specific rewrite rules like `nginx`, Netlify, Cloudflare Pages, or Vercel. If your app depends on hybrid CSR fallbacks such as `/admin/** -> /csr.html`, choose a host that supports rewrites or make those routes part of the generated SSG page list.
+GitHub Pages does not provide path-specific rewrite rules like `nginx`, Netlify, Cloudflare Workers, Cloudflare Pages, or Vercel. If your app depends on hybrid CSR fallbacks such as `/admin/** -> /csr.html`, choose a host that supports rewrites or make those routes part of the generated SSG page list.
 
 For a project site such as `https://username.github.io/repository/`, also set `build.publicPath` to `/repository/` before building.
 
@@ -257,7 +307,7 @@ The exact syntax and the provider defaults vary, but a good starting point for a
 
 Do not allow stale html files to remain cached after a new deployment. Otherwise a browser may load old html that points to assets no longer present on the server.
 
-Managed hosts may already provide deployment-aware caching. Check the host's defaults before overriding them. For example, Cloudflare Pages recommends its default caching behavior for most sites and supports custom browser headers through a `/public/_headers` file.
+Managed hosts may already provide deployment-aware caching. Check the host's defaults before overriding them. For example, Cloudflare Workers and Cloudflare Pages provide deployment-aware default caching and support custom browser headers through a `/public/_headers` file.
 
 ## Final Verification
 
