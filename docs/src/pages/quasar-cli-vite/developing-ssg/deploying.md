@@ -167,24 +167,27 @@ Adjust the route patterns to match your `ssg.clientSideRenderingRoutes` configur
 
 ### Example: Cloudflare Workers
 
-Build the SSG output (`dist/ssg`) and deploy it as static assets with the [`cf` CLI](https://developers.cloudflare.com/cf/) (requires Node.js; Bun is not supported):
+Build the SSG output (`dist/ssg`) and deploy it as static assets with the [`cf` CLI](https://developers.cloudflare.com/cf/) (use the latest patch of a supported Node.js LTS release):
 
 ```tabs
 <<| bash PNPM |>>
-pnpm add -D cf
+pnpm add -D cf@latest
 pnpm quasar build -m ssg
+pnpm cf auth login
 pnpm cf deploy ./dist/ssg
 <<| bash Yarn |>>
-yarn add -D cf
+yarn add -D cf@latest
 yarn quasar build -m ssg
+yarn cf auth login
 yarn cf deploy ./dist/ssg
 <<| bash NPM |>>
-npm install -D cf
+npm install -D cf@latest
 npx quasar build -m ssg
+npx cf auth login
 npx cf deploy ./dist/ssg
 ```
 
-For Git-connected deployments with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set the build command to `quasar build -m ssg` and the deploy command to `npx cf deploy ./dist/ssg` (and optionally `npx cf previews deploy ./dist/ssg` for previews).
+For Git-connected deployments with [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set the build command to `npx quasar build -m ssg` and the deploy command to `npx cf deploy ./dist/ssg` (and optionally `npx cf previews deploy ./dist/ssg` for previews).
 
 To serve the generated `dist/ssg/404.html` page with a `404` status for unmatched routes, add [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) at the project root (requires `"type": "module"` in `package.json` and `cf` installed as a dev dependency) and add `.cloudflare/` to `.gitignore`:
 
