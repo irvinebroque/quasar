@@ -21,7 +21,7 @@ Compared to a traditional SPA (Single-Page Application) or an SSR (Server-Side R
 
 - Better initial HTML and SEO. Search engines and link preview crawlers receive the rendered page instead of an empty application shell.
 - Fast time-to-content. A CDN or static server can return pre-rendered HTML without waiting for a server to render it for each request.
-- Simpler hosting. Production does not require a Node.js rendering server. You can deploy the generated files to a static host such as Netlify, Vercel, Cloudflare Pages, GitHub Pages, or Amazon S3.
+- Simpler hosting. Production does not require a Node.js rendering server. You can deploy the generated files to a static host such as Netlify, Vercel, Cloudflare Workers, Cloudflare Pages, GitHub Pages, or Amazon S3.
 - A smaller production attack surface. There is no application server involved in rendering each page. Any APIs used by the client remain separate and must still be secured normally.
 
 There are also some trade-offs to consider when using SSG:
